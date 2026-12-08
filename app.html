@@ -2624,6 +2624,137 @@ html[dir="rtl"] #app canvas { text-align: initial; }
   html[dir="rtl"] #app .sidebar.open { transform: translateX(0); }
 }
 
+/* ===== PHASE 3: RESPONSIVE PRODUCT POLISH ===== */
+@media (max-width: 1100px) {
+  .page,
+  .page.active { padding: 24px !important; }
+  #page-analytics .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .invoice-layout { grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); gap: 20px; }
+}
+
+@media (max-width: 768px) {
+  body { overflow-x: hidden; }
+  .main { min-width: 0; }
+  .sidebar { width: min(280px, 84vw); z-index: 110; transform: translateX(-100%); box-shadow: 18px 0 36px rgba(0,0,0,.32); }
+  .sidebar.open { transform: translateX(0); }
+  html:not([dir="rtl"]) #app .sidebar { transform: translateX(-100%); }
+  html:not([dir="rtl"]) #app .sidebar.open { transform: translateX(0); }
+  .sidebar-header { padding: 18px 16px 14px; }
+  .nav { padding: 10px 8px 20px; }
+  .nav-section { margin: 16px 0 8px; }
+  .nav-item { min-height: 40px; height: 40px; padding: 0 12px; }
+  .sidebar-footer { padding: 12px 10px; }
+  .topbar { height: 60px; padding: 0 16px; }
+  .topbar-left { font-size: 18px; }
+  .topbar-right { gap: 6px; }
+  .icon-btn,
+  .topbar-profile-btn { width: 36px; height: 36px; }
+  .profile-menu { top: calc(100% + 8px); width: min(220px, calc(100vw - 32px)); }
+
+  .page,
+  .page.active,
+  #page-customers,
+  #page-subscriptions,
+  #page-payments,
+  #page-analytics { padding: 20px !important; }
+  .page-header,
+  .customers-top-row,
+  .subs-top-row { align-items: stretch; gap: 12px; }
+  .customers-top-row,
+  .subs-top-row { flex-direction: column; }
+  .toolbar,
+  #page-subscriptions .toolbar { width: 100%; gap: 8px; }
+  .search-wrap,
+  .customers-search,
+  #page-subscriptions .search-wrap,
+  #page-payments .search-wrap { min-width: 0; max-width: none; }
+  .filter-select,
+  #customer-sort,
+  .customers-add-btn,
+  .subs-top-row > .btn { width: 100%; max-width: none !important; }
+
+  .stats-grid,
+  #page-analytics .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px; }
+  .stat-card { min-width: 0; padding: 16px; }
+  .stat-value { font-size: clamp(28px, 7vw, 38px); }
+  .dashboard-home-grid,
+  .dashboard-side-grid,
+  .analytics-grid,
+  #page-analytics .analytics-grid,
+  .invoice-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .dashboard-side-grid { grid-template-rows: auto; }
+  .chart-card { min-height: 0; }
+  #page-analytics canvas { width: 100% !important; max-height: 240px !important; }
+
+  .card-header { padding: 14px 16px; gap: 10px; }
+  .card-body { padding: 16px; }
+  .table-wrap { max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 620px; }
+  #page-customers .table-wrap table { min-width: 700px; }
+  #page-subscriptions .table-wrap table { min-width: 960px; }
+  #page-payments .table-wrap table { min-width: 620px; }
+  #page-dashboard .table-wrap table { min-width: 560px; }
+  thead th { white-space: nowrap; }
+  tbody td { white-space: nowrap; }
+  .customer-actions,
+  .sub-actions { min-width: max-content; }
+
+  .modal-overlay { padding: 12px; align-items: flex-end; }
+  .modal { width: 100%; max-width: 600px; max-height: calc(100dvh - 24px); border-radius: var(--radius) var(--radius) 0 0; }
+  .modal-header { padding: 16px; }
+  .modal-body { padding: 16px; }
+  .modal-footer { padding: 12px 16px; position: sticky; bottom: 0; background: var(--surface-raised); }
+  .form-row,
+  .settings-inline { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sub-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .phone-field { gap: 8px; }
+  .phone-country { flex-basis: 144px; }
+  .phone-country-menu { max-width: calc(100vw - 32px); }
+  .modal-footer .btn { flex: 1; }
+
+  #page-pricing > div[style*="grid-template-columns"],
+  #landing-pricing > div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; margin-top: 16px !important; }
+  .invoice-preview-card { min-width: 0; }
+  #invoice-preview-area { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .invoice-preview { min-width: 560px; }
+  .invoice-form-card .btn { min-height: 44px; }
+
+  html[dir="rtl"] #app .sidebar { box-shadow: -18px 0 36px rgba(0,0,0,.32); }
+  html[dir="rtl"] #app .nav-item.active::before { right: 0; left: auto; border-radius: 2px 0 0 2px; }
+  html[dir="rtl"] .modal { text-align: right; }
+  html[dir="rtl"] .table-wrap { direction: rtl; }
+  html[dir="rtl"] .table-wrap table { direction: rtl; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 0 12px; }
+  .topbar-left { font-size: 16px; }
+  .topbar-right { gap: 4px; }
+  .icon-btn,
+  .topbar-profile-btn { width: 34px; height: 34px; }
+  .page,
+  .page.active,
+  #page-customers,
+  #page-subscriptions,
+  #page-payments,
+  #page-analytics { padding: 16px !important; }
+  .stats-grid,
+  #page-analytics .stats-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .page-header { margin-bottom: 16px; }
+  .card-header { align-items: flex-start; }
+  .card-title { font-size: 15px; }
+  .chart-tabs { width: 100%; gap: 6px; }
+  .chart-tab { flex: 1; padding: 7px 6px; }
+  .modal-overlay { padding: 0; }
+  .modal { max-height: 100dvh; border-radius: 0; }
+  .phone-field { flex-direction: column; }
+  .phone-country { flex-basis: auto; }
+  .phone-country-menu { width: 100%; max-width: none; }
+  .sub-types { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .invoice-preview { min-width: 520px; }
+  .invoice-form-card .card-body { padding-bottom: 20px; }
+}
+
 </style>
 </head>
 <body>
