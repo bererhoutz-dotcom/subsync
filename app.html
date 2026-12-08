@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SubSync — Subscription Reseller Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@500;600&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -58,6 +60,24 @@
     line-height: 1.5;
     transition: background 0.3s, color 0.3s;
   }
+  .phone-field { display: flex; gap: 8px; align-items: stretch; }
+  .phone-country { position: relative; flex: 0 0 166px; }
+  .phone-country-button { width: 100%; height: 100%; min-height: 44px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding: 8px 10px; color:var(--text); background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; font:inherit; }
+  .phone-country-menu { display:none; position:absolute; z-index:220; top:calc(100% + 6px); left:0; width:300px; padding:8px; border:1px solid var(--border2); border-radius:var(--radius-sm); background:var(--bg2); box-shadow:var(--shadow); }
+  .phone-country.open .phone-country-menu { display:block; }
+  .phone-country-search { margin-bottom:6px; padding:9px 10px; }
+  .phone-country-options { max-height:220px; overflow:auto; }
+  .phone-country-option { display:flex; width:100%; border:0; border-radius:6px; padding:8px; gap:8px; color:var(--text); background:transparent; cursor:pointer; text-align:left; font:inherit; }
+  .phone-country-option:hover { background:var(--bg3); }
+  .phone-field #c-phone { min-width:0; }
+  .settings-section { padding: 0 0 18px; margin-bottom:18px; border-bottom:1px solid var(--border); }
+  .settings-section:last-child { border-bottom:0; margin-bottom:0; }
+  .settings-section-title { font-family:var(--font-display); font-size:14px; margin-bottom:12px; }
+  .settings-inline { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .profile-summary { display:flex; align-items:center; gap:12px; padding:12px; margin-bottom:18px; background:var(--bg3); border-radius:var(--radius-sm); }
+  .profile-avatar-large { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; font-size:17px; }
+  .profile-meta { color:var(--text2); font-size:12px; }
+  @media (max-width: 768px) { .phone-country { flex-basis:130px; } .phone-country-button { font-size:12px; } .phone-country-menu { width:min(300px, 82vw); } .settings-inline { grid-template-columns:1fr; } }
 
   /* AUTH SCREEN */
   #auth-screen {
@@ -2310,6 +2330,300 @@ tbody tr:hover::after {
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
 }
 
+/* ===== PHASE 1: DESIGN SYSTEM FOUNDATION ===== */
+/* Keep the glass treatment quiet: depth comes from neutral surface steps and
+   hairline borders, while violet is reserved for selection and primary actions. */
+:root {
+  --bg: #0c0d12;
+  --bg2: #12141b;
+  --bg3: #1a1d26;
+  --bg4: #242835;
+  --surface: rgba(22, 24, 32, .86);
+  --surface-raised: rgba(28, 31, 41, .9);
+  --surface-sidebar: rgba(16, 18, 25, .92);
+  --border: rgba(231, 235, 255, .08);
+  --border2: rgba(231, 235, 255, .14);
+  --text: #f1f3fa;
+  --text2: #a6adbf;
+  --text3: #747c90;
+  --accent: #8278f6;
+  --accent2: #a39bff;
+  --accent-glow: rgba(130, 120, 246, .16);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 12px 28px rgba(0, 0, 0, .2);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+.light {
+  --bg: #f5f6fa;
+  --bg2: #ffffff;
+  --bg3: #eceef4;
+  --bg4: #dfe3ec;
+  --surface: rgba(255, 255, 255, .9);
+  --surface-raised: rgba(255, 255, 255, .96);
+  --surface-sidebar: rgba(248, 249, 252, .94);
+  --border: rgba(24, 29, 42, .09);
+  --border2: rgba(24, 29, 42, .16);
+  --text: #171a23;
+  --text2: #5d6678;
+  --text3: #7d879a;
+  --accent-glow: rgba(130, 120, 246, .12);
+  --shadow: 0 12px 28px rgba(30, 35, 50, .1);
+}
+
+body,
+button,
+input,
+select,
+textarea { font-family: var(--font-body); }
+
+.logo-name,
+.topbar-left,
+.page-title,
+.card-title,
+.modal-title,
+.auth-title,
+.auth-logo span,
+.settings-section-title,
+.stat-value { font-family: var(--font-display); font-weight: 600; }
+
+.sidebar { background: var(--surface-sidebar); border-color: var(--border); box-shadow: inset -1px 0 0 rgba(255,255,255,.02); }
+.main { background: var(--bg); }
+.topbar { background: var(--surface-sidebar); border-color: var(--border); box-shadow: none; }
+.light .topbar { background: var(--surface-sidebar); }
+
+.logo-icon,
+.topbar-profile-btn,
+.profile-avatar-large { background: var(--accent); box-shadow: none; }
+.icon-btn,
+.filter-select,
+.customer-action-btn,
+.sub-action-btn { background: var(--surface-raised); border-color: var(--border); border-radius: var(--radius-sm); box-shadow: none; }
+.icon-btn:hover,
+.customer-action-btn:hover,
+.sub-action-btn:hover { background: var(--bg4); border-color: var(--border2); box-shadow: none; }
+
+.card,
+.stat-card,
+.table-wrap,
+#page-analytics .stat-card,
+#page-analytics .analytics-grid .card,
+#page-analytics .chart-card { background: var(--surface); border-color: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.card:hover,
+.stat-card:hover,
+.table-wrap:hover,
+#page-analytics .stat-card:hover,
+#page-analytics .chart-card:hover { border-color: var(--border2); box-shadow: var(--shadow); transform: translateY(-1px); }
+.card-header { padding: 16px 20px; border-color: var(--border); }
+.card-body { padding: 20px; }
+.stat-card { padding: 20px; }
+
+.profile-menu,
+.modal,
+.chart-tooltip,
+.toast { background: var(--surface-raised); border-color: var(--border2); box-shadow: var(--shadow); }
+.profile-menu { border-radius: var(--radius); }
+.modal { border-radius: var(--radius); }
+.chart-tooltip { border-radius: var(--radius-sm); }
+
+.btn { border-color: var(--border); border-radius: var(--radius-sm); background: var(--surface-raised); font-weight: 600; box-shadow: none; }
+.btn-primary,
+.btn.accent { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.btn-primary:hover,
+.btn.accent:hover { background: var(--accent2); box-shadow: none; }
+.btn-success,
+.btn-danger { box-shadow: none; }
+
+.form-control,
+input,
+select,
+textarea { background: var(--surface-raised); border-color: var(--border); border-radius: var(--radius-sm); }
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); background: var(--surface-raised); }
+
+.nav-section,
+.stat-label,
+.profit-item .label,
+thead th { font-weight: 600; letter-spacing: .04em; }
+.nav-section,
+.stat-label,
+.profit-item .label { text-transform: none; }
+.stat-value { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+#page-analytics::before,
+#page-analytics::after { display: none; }
+#page-analytics .stat-card::before { display: none; }
+#page-analytics .stat-card::after { background: var(--border2); }
+#page-analytics .service-row,
+#page-analytics .status-row { background: var(--surface-raised); border-color: var(--border); border-radius: var(--radius-sm); }
+#page-analytics .service-row:hover,
+#page-analytics .status-row:hover { background: var(--bg4); border-color: var(--border2); transform: none; }
+#page-analytics .progress-bar { background: var(--accent); box-shadow: none; }
+
+.table-wrap { border-radius: var(--radius); }
+thead { background: rgba(255,255,255,.025); }
+thead th,
+tbody td { border-color: var(--border); }
+
+.nav-item { height: 36px; margin-bottom: 4px; padding: 0 12px; border-radius: var(--radius-sm); font-weight: 500; }
+.nav-item:hover { transform: none; }
+.nav-item.active { box-shadow: none; }
+
+/* ===== PHASE 2: PROFESSIONAL COMPONENTS ===== */
+.ui-icon { width: 18px; height: 18px; display: inline-block; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.nav-item .nav-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: var(--text3); opacity: 1; }
+.nav-item .nav-icon .ui-icon { width: 17px; height: 17px; }
+.nav-item:hover .nav-icon,
+.nav-item.active .nav-icon { color: var(--accent2); }
+.nav-item { gap: 10px; color: var(--text2); transition: color .16s ease, background-color .16s ease, border-color .16s ease; }
+.nav-item:hover { background: rgba(255,255,255,.035); color: var(--text); }
+.nav-item.active { background: rgba(130,120,246,.12); border-color: rgba(130,120,246,.28); color: var(--text); }
+.nav-item.active::before { left: 0; width: 2px; height: 18px; border-radius: 0 2px 2px 0; background: var(--accent); box-shadow: none; }
+.nav-badge { padding: 2px 6px; background: rgba(255,95,126,.14); border: 1px solid rgba(255,95,126,.24); box-shadow: none; font-weight: 600; }
+
+.icon-btn { width: 36px; height: 36px; display: inline-flex; padding: 0; color: var(--text2); }
+.icon-btn .ui-icon { width: 17px; height: 17px; }
+.icon-btn:focus-visible,
+.btn:focus-visible,
+.customer-action-btn:focus-visible,
+.sub-action-btn:focus-visible,
+.profile-menu-item:focus-visible,
+.form-control:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn { min-height: 40px; padding: 9px 16px; border-radius: var(--radius-sm); border-color: var(--border); font-weight: 600; transition: color .16s ease, background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary,
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover,
+.btn.accent:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-ghost,
+.btn-secondary { background: transparent; color: var(--text2); }
+.btn-ghost:hover,
+.btn-secondary:hover { background: var(--bg3); border-color: var(--border2); color: var(--text); }
+.btn-danger { background: rgba(255,95,126,.1); border-color: rgba(255,95,126,.24); color: #ff9aaf; }
+.btn-danger:hover { background: rgba(255,95,126,.16); border-color: rgba(255,95,126,.34); }
+.btn:disabled,
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+.form-control,
+input,
+select,
+textarea { min-height: 40px; border-radius: var(--radius-sm); color: var(--text); }
+.search-wrap .form-control { padding-left: 38px; }
+.search-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: var(--text3); }
+.search-icon .ui-icon { width: 16px; height: 16px; }
+.filter-select,
+select.form-control,
+select.currency-select { min-height: 40px; border-radius: var(--radius-sm); background: var(--surface-raised); }
+.form-control:hover,
+input:hover,
+select:hover,
+textarea:hover { border-color: var(--border2); }
+
+.table-wrap { border-color: var(--border); box-shadow: none; }
+thead { background: rgba(255,255,255,.02); }
+thead th { padding: 12px 16px; color: var(--text3); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: none; border-color: var(--border); }
+tbody td { padding: 14px 16px; border-color: var(--border); }
+tbody tr { transition: background-color .16s ease; }
+tbody tr:hover { background: rgba(255,255,255,.025); }
+.customer-actions,
+.sub-actions { gap: 6px; }
+.customer-action-btn,
+.sub-action-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 0; }
+.customer-action-btn::before,
+.sub-action-btn::before { content: ''; width: 16px; height: 16px; display: block; background: currentColor; mask: var(--action-icon) center / contain no-repeat; -webkit-mask: var(--action-icon) center / contain no-repeat; }
+.customer-action-btn { --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='m3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z'/%3E%3C/svg%3E"); }
+.customer-action-btn.delete-btn,
+.sub-action-btn.delete-btn { --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 3v6h2v-6h-2Zm4 0v6h2v-6h-2Z'/%3E%3C/svg%3E"); }
+.sub-action-btn.pay-btn { --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3V5Zm0 5h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Zm4 4v2h5v-2H7Z'/%3E%3C/svg%3E"); }
+.sub-action-btn.renew-btn { --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 4a8 8 0 1 1-7.45 5.08l1.86.74A6 6 0 1 0 12 6v3l-5-4 5-4v3Z'/%3E%3C/svg%3E"); }
+.sub-action-btn.edit-btn { --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='m3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z'/%3E%3C/svg%3E"); }
+.customer-action-btn.delete-btn:hover,
+.sub-action-btn.delete-btn:hover { color: #ff9aaf; background: rgba(255,95,126,.1); }
+
+.status-badge,
+.badge,
+.payment-pill,
+.customer-phone-badge,
+.customer-subs-badge { min-height: 24px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.25; }
+.empty-icon { font-size: 0; color: var(--text3); }
+.stat-icon { font-size: 0; color: var(--text3); opacity: .6; }
+.stat-icon .ui-icon { width: 28px; height: 28px; }
+.empty-icon::before { content: ''; width: 28px; height: 28px; display: inline-block; background: currentColor; opacity: .7; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 5v5l4 2-1 1.73-5-2.9V7h2Z'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 5v5l4 2-1 1.73-5-2.9V7h2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.profile-menu-item { display: flex; align-items: center; gap: 8px; }
+.profile-menu-item .ui-icon { width: 16px; height: 16px; color: var(--text3); }
+
+/* Arabic is scoped to the application shell.  Do not set direction on body:
+   canvases, generated invoices, and browser-native inputs retain their own
+   rendering rules while the application chrome mirrors deliberately. */
+html[dir="rtl"] #app,
+html[dir="rtl"] .modal-overlay { direction: rtl; }
+html[dir="rtl"] #app .sidebar {
+  left: auto;
+  right: 0;
+  border-left: 1px solid rgba(255,255,255,.08);
+  border-right: 0;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.025), -18px 0 50px rgba(0,0,0,.18);
+}
+/* This must override the legacy !important desktop spacing rule for .main. */
+html[dir="rtl"] #app .main {
+  margin-left: 0 !important;
+  margin-right: 240px !important;
+  width: calc(100% - 240px) !important;
+  background-position: top left;
+}
+html[dir="rtl"] #app .nav-item:hover { transform: translateX(-2px); }
+html[dir="rtl"] #app .nav-item.active::before { left: auto; right: -10px; }
+html[dir="rtl"] #app .nav-item.active { background: linear-gradient(270deg, rgba(108,99,255,.24), rgba(56,182,255,.08)); }
+html[dir="rtl"] #app .nav-badge,
+html[dir="rtl"] #app .notif-time { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] #app .search-icon { left: auto; right: 13px; }
+html[dir="rtl"] #app .search-wrap input { padding-left: 14px; padding-right: 38px; }
+html[dir="rtl"] #app .customers-search input { padding-left: 14px !important; padding-right: 34px !important; }
+html[dir="rtl"] #app .phone-country-menu { left: auto; right: 0; }
+html[dir="rtl"] #app .phone-country-option { text-align: right; }
+html[dir="rtl"] #app .phone-country-option span:last-child { margin-left: 0 !important; margin-right: auto; direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .modal-overlay .modal-footer { justify-content: flex-start; }
+html[dir="rtl"] #app .customer-actions { justify-content: flex-start; }
+html[dir="rtl"] #app .bar-val { text-align: left; }
+html[dir="rtl"] #app .stat-icon { left: 20px; right: auto; }
+html[dir="rtl"] #app .invoice-preview { direction: rtl; }
+html[dir="rtl"] #app .invoice-right { text-align: left; }
+html[dir="rtl"] #app .invoice-table-clean th,
+html[dir="rtl"] #app .invoice-table-clean td { text-align: right; }
+html[dir="rtl"] #app .invoice-total-box { margin-left: 0; margin-right: auto; }
+/* Values whose punctuation/order must remain Western remain locally LTR. */
+html[dir="rtl"] #app input[type="email"],
+html[dir="rtl"] #app input[type="tel"],
+html[dir="rtl"] #app input[type="number"],
+html[dir="rtl"] #app input[type="date"],
+html[dir="rtl"] #app #c-phone,
+html[dir="rtl"] #app .currency-select,
+html[dir="rtl"] #app .invoice-number,
+html[dir="rtl"] #app .invoice-muted,
+html[dir="rtl"] #app .customer-phone-badge,
+html[dir="rtl"] #app .chart-tooltip,
+html[dir="rtl"] #app canvas { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .modal-overlay input[type="email"],
+html[dir="rtl"] .modal-overlay input[type="tel"],
+html[dir="rtl"] .modal-overlay input[type="number"],
+html[dir="rtl"] .modal-overlay input[type="date"] { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] #app canvas { text-align: initial; }
+
+@media (max-width: 768px) {
+  html[dir="rtl"] #app .main { margin-right: 0 !important; width: 100% !important; }
+  html[dir="rtl"] #app .sidebar { right: 0; left: auto; transform: translateX(100%); }
+  html[dir="rtl"] #app .sidebar.open { transform: translateX(0); }
+}
+
 </style>
 </head>
 <body>
@@ -2668,20 +2982,20 @@ tbody tr:hover::after {
       </div>
       <nav class="nav">
         <div class="nav-section">Main</div>
-        <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon">⊞</span> Dashboard</div>
-        <div class="nav-item" onclick="navigate('customers')"><span class="nav-icon">👥</span> Customers</div>
-        <div class="nav-item" onclick="navigate('subscriptions')"><span class="nav-icon">📦</span> Subscriptions</div>
+        <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span> <span data-i18n="Dashboard">Dashboard</span></div>
+        <div class="nav-item" onclick="navigate('customers')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M18 14c1.8.6 3 2.3 3 4.3"/></svg></span> <span data-i18n="Customers">Customers</span></div>
+        <div class="nav-item" onclick="navigate('subscriptions')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span> <span data-i18n="Subscriptions">Subscriptions</span></div>
         <div class="nav-section">Finance</div>
         <div class="nav-item" onclick="navigate('payments')">
-  <span class="nav-icon">💸</span> Payments
+  <span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span> <span data-i18n="Payments">Payments</span>
 </div>
-        <div class="nav-item" onclick="navigate('analytics')"><span class="nav-icon">📊</span> Analytics</div>
+        <div class="nav-item" onclick="navigate('analytics')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span> <span data-i18n="Analytics">Analytics</span></div>
         <div class="nav-item" onclick="navigate('pricing')">
-  <span class="nav-icon">💎</span> Pricing
+  <span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 5-8 13L4 8l8-5Z"/><path d="M4 8h16M8 3l4 5 4-5"/></svg></span> Pricing
 </div>
         <div class="nav-section">Tools</div>
-        <div class="nav-item" onclick="navigate('notifications')"><span class="nav-icon">🔔</span> Notifications <span class="nav-badge" id="notif-badge">0</span></div>
-        <div class="nav-item" onclick="navigate('invoices')"><span class="nav-icon">🧾</span> Invoices</div>
+        <div class="nav-item" onclick="navigate('notifications')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> <span data-i18n="Notifications">Notifications</span> <span class="nav-badge" id="notif-badge">0</span></div>
+        <div class="nav-item" onclick="navigate('invoices')"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></span> <span data-i18n="Invoices">Invoices</span></div>
       </nav>
       <div class="sidebar-footer">
         <div class="user-row">
@@ -2711,9 +3025,9 @@ tbody tr:hover::after {
 </div>
         </div>
         <div class="topbar-right">
-  <button class="icon-btn" onclick="toggleDark()" title="Theme">🌙</button>
-  <button class="icon-btn" onclick="exportCSV()" title="Export CSV">⬇</button>
-  <button class="icon-btn" onclick="navigate('notifications')" title="Notifications">🔔</button>
+  <button class="icon-btn" onclick="toggleDark()" title="Theme" aria-label="Toggle theme"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.7 6.7 0 0 0 21 12.8Z"/></svg></button>
+  <button class="icon-btn" onclick="exportCSV()" title="Export CSV" aria-label="Export CSV"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+  <button class="icon-btn" onclick="navigate('notifications')" title="Notifications" aria-label="Notifications"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
 
   <div class="topbar-profile-wrap">
   <button class="topbar-profile-btn" title="Profile" onclick="toggleProfileMenu()">
@@ -2721,9 +3035,9 @@ tbody tr:hover::after {
   </button>
 
   <div class="profile-menu" id="profile-menu">
-    <button class="profile-menu-item" type="button" onclick="openProfileModal()">👤 Profile</button>
-    <button class="profile-menu-item" type="button" onclick="openSettingsModal()">⚙️ Settings</button>
-    <button class="profile-menu-item danger" type="button" onclick="doLogout()">↩ Logout</button>
+    <button class="profile-menu-item" type="button" onclick="openProfileModal()"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profile</button>
+    <button class="profile-menu-item" type="button" onclick="openSettingsModal()"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.1 2.1-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-3v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L6.6 17l.1-.1A1.7 1.7 0 0 0 7 15a1.7 1.7 0 0 0-1.5-1H5.3v-3h.2A1.7 1.7 0 0 0 7 10a1.7 1.7 0 0 0-.3-1.9L6.6 8 8.7 5.9l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h3v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</button>
+    <button class="profile-menu-item danger" type="button" onclick="doLogout()"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></svg>Logout</button>
   </div>
 </div>
 </div>
@@ -2738,25 +3052,25 @@ tbody tr:hover::after {
       <div class="stat-label">Total Customers</div>
       <div class="stat-value" id="s-customers">0</div>
       <div class="stat-sub">All time</div>
-      <div class="stat-icon">👥</div>
+      <div class="stat-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M18 14c1.8.6 3 2.3 3 4.3"/></svg></div>
     </div>
     <div class="stat-card green">
       <div class="stat-label">Active Subs</div>
       <div class="stat-value" id="s-active">0</div>
       <div class="stat-sub">Running now</div>
-      <div class="stat-icon">✅</div>
+      <div class="stat-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
     </div>
     <div class="stat-card yellow">
       <div class="stat-label">Expiring Soon</div>
       <div class="stat-value" id="s-expiring">0</div>
       <div class="stat-sub">Within 3 days</div>
-      <div class="stat-icon">⚠️</div>
+      <div class="stat-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
     </div>
     <div class="stat-card purple">
       <div class="stat-label">Total Profit</div>
       <div class="stat-value" id="s-profit">$0</div>
       <div class="stat-sub">Net earnings</div>
-      <div class="stat-icon">💰</div>
+      <div class="stat-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"/></svg></div>
     </div>
   </div>
 
@@ -2822,9 +3136,18 @@ tbody tr:hover::after {
 
     <div class="customers-top-row">
       <div class="search-wrap customers-search">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></svg></span>
         <input class="form-control" type="text" placeholder="Search customers..." id="customer-search" oninput="renderCustomers()" style="padding-left:34px">
       </div>
+
+      <select class="form-control" id="customer-sort" onchange="setCustomerSort(this.value)" aria-label="Sort customers" style="max-width:190px">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="subs-desc">Most subscriptions</option>
+        <option value="subs-asc">Least subscriptions</option>
+      </select>
 
       <button class="btn btn-primary customers-add-btn" onclick="openModal('customer-modal')">
         + Add Customer
@@ -2857,7 +3180,7 @@ tbody tr:hover::after {
           <div class="subs-top-row">
   <div class="toolbar subs-toolbar">
     <div class="search-wrap">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></svg></span>
       <input class="form-control" type="text" placeholder="Search..." id="sub-search" oninput="renderSubs()" style="padding-left:34px">
     </div>
 
@@ -2896,7 +3219,7 @@ tbody tr:hover::after {
 <div class="page" id="page-payments">
 <div class="toolbar payments-toolbar">
   <div class="search-wrap">
-    <span class="search-icon">🔍</span>
+    <span class="search-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></svg></span>
     <input
       class="form-control"
       type="text"
@@ -3165,7 +3488,7 @@ margin:30px auto 0;
     <div class="modal-body">
       <input type="hidden" id="edit-customer-id">
       <div class="form-group"><label>Full name *</label><input class="form-control" id="c-name" placeholder="John Doe"></div>
-      <div class="form-group"><label>Phone / WhatsApp *</label><input class="form-control" id="c-phone" placeholder="+1 234 567 8900"></div>
+      <div class="form-group"><label>Phone / WhatsApp *</label><div class="phone-field"><div class="phone-country" id="phone-country"><button type="button" class="phone-country-button" onclick="togglePhoneCountries()" aria-expanded="false"><span id="phone-country-current">🇲🇦 Morocco +212</span><span>⌄</span></button><div class="phone-country-menu"><input class="form-control phone-country-search" id="phone-country-search" placeholder="Search country or code" oninput="renderPhoneCountries(this.value)"><div class="phone-country-options" id="phone-country-options"></div></div></div><input class="form-control" id="c-phone" inputmode="tel" autocomplete="tel" placeholder="6 12 34 56 78"></div></div>
       <div class="form-group"><label>Email (optional)</label><input class="form-control" type="email" id="c-email" placeholder="john@example.com"></div>
       <div class="form-group"><label>Notes</label><textarea class="form-control" id="c-notes" rows="3" placeholder="Any notes about this customer..."></textarea></div>
     </div>
@@ -3441,6 +3764,14 @@ let state = {
   payments: [],
   invoices: [],
   darkMode: true,
+  theme: 'dark',
+  language: 'en',
+  dateFormat: 'DD/MM/YYYY',
+  renewalNotifications: true,
+  emailNotifications: false,
+  defaultInvoiceCurrency: 'USD',
+  defaultInvoiceNote: '',
+  customerSort: 'newest',
   currentPage: 'dashboard',
   currency: 'USD',
   currentPlan: localStorage.getItem('subsync-plan') || 'free',
@@ -3495,6 +3826,11 @@ function formatMoney(amount) {
   });
 }
 
+function formatDate(value) {
+  const date = new Date(value); if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(state.language === 'ar' ? 'ar' : state.language === 'fr' ? 'fr-FR' : 'en-GB', state.dateFormat === 'MM/DD/YYYY' ? { month:'2-digit', day:'2-digit', year:'numeric' } : { day:'2-digit', month:'2-digit', year:'numeric' }).format(date);
+}
+
 function fmt(n) {
   return '$' + parseFloat(n || 0).toFixed(2);
 }
@@ -3509,22 +3845,75 @@ function profileFromAuthUser(user) {
   const name =
     user.user_metadata?.full_name ||
     user.user_metadata?.profile_name ||
-    localStorage.getItem("subsSyncUserName") ||
     user.email?.split('@')[0] ||
     'User';
 
-  const email =
-    user.user_metadata?.profile_email ||
-    localStorage.getItem("subsSyncUserEmail") ||
-    user.email ||
-    '';
+  // The authenticated address is the only authoritative email value. In
+  // particular, metadata must not display a pending email change as complete.
+  const email = user.email || '';
 
   return {
     id: user.id,
     name,
     email,
-    authEmail: user.email || ''
+    authEmail: user.email || '',
+    createdAt: user.created_at || ''
   };
+}
+
+const PHONE_COUNTRIES = [
+  ['MA','🇲🇦','Morocco','212'], ['FR','🇫🇷','France','33'], ['ES','🇪🇸','Spain','34'], ['US','🇺🇸','United States','1'], ['GB','🇬🇧','United Kingdom','44'], ['CA','🇨🇦','Canada','1'], ['DE','🇩🇪','Germany','49'], ['IT','🇮🇹','Italy','39'], ['PT','🇵🇹','Portugal','351'], ['BE','🇧🇪','Belgium','32'], ['NL','🇳🇱','Netherlands','31'], ['CH','🇨🇭','Switzerland','41'], ['AE','🇦🇪','United Arab Emirates','971'], ['SA','🇸🇦','Saudi Arabia','966'], ['DZ','🇩🇿','Algeria','213'], ['TN','🇹🇳','Tunisia','216'], ['EG','🇪🇬','Egypt','20'], ['TR','🇹🇷','Turkey','90'], ['IN','🇮🇳','India','91'], ['CN','🇨🇳','China','86'], ['JP','🇯🇵','Japan','81'], ['BR','🇧🇷','Brazil','55'], ['AU','🇦🇺','Australia','61']
+].map(([iso, flag, name, code]) => ({ iso, flag, name, code }));
+let selectedPhoneCountry = PHONE_COUNTRIES[0];
+
+function userSettingsKey() { return state.user?.id ? `subsync_settings_${state.user.id}` : ''; }
+function loadUserSettings() {
+  const key = userSettingsKey(); if (!key) return;
+  try { Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) {}
+  state.theme = state.theme || (state.darkMode ? 'dark' : 'light');
+  applyTheme(); applyLanguage();
+}
+function saveUserSettings() {
+  const key = userSettingsKey(); if (!key) return;
+  const { theme, language, currency, dateFormat, renewalNotifications, emailNotifications, defaultInvoiceCurrency, defaultInvoiceNote, customerSort } = state;
+  localStorage.setItem(key, JSON.stringify({ theme, language, currency, dateFormat, renewalNotifications, emailNotifications, defaultInvoiceCurrency, defaultInvoiceNote, customerSort }));
+}
+function renderPhoneCountries(filter = '') {
+  const target = document.getElementById('phone-country-options'); if (!target) return;
+  const q = filter.trim().toLowerCase().replace(/^\+/, '');
+  target.innerHTML = PHONE_COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.includes(q)).map(c =>
+    `<button type="button" class="phone-country-option" onclick="selectPhoneCountry('${c.iso}')"><span>${c.flag}</span><span>${c.name}</span><span style="margin-left:auto;color:var(--text2)">+${c.code}</span></button>`
+  ).join('') || '<div style="padding:8px;color:var(--text2)">No countries found</div>';
+}
+function updatePhoneCountryDisplay() {
+  const current = document.getElementById('phone-country-current');
+  if (current) current.textContent = `${selectedPhoneCountry.flag} ${selectedPhoneCountry.name} +${selectedPhoneCountry.code}`;
+}
+function selectPhoneCountry(iso) {
+  selectedPhoneCountry = PHONE_COUNTRIES.find(c => c.iso === iso) || PHONE_COUNTRIES[0];
+  updatePhoneCountryDisplay(); document.getElementById('phone-country')?.classList.remove('open');
+}
+function togglePhoneCountries() {
+  const picker = document.getElementById('phone-country'); if (!picker) return;
+  const open = picker.classList.toggle('open');
+  picker.querySelector('.phone-country-button')?.setAttribute('aria-expanded', String(open));
+  if (open) { renderPhoneCountries(); const search = document.getElementById('phone-country-search'); search.value = ''; search.focus(); }
+}
+function normalizePhone(value, country = selectedPhoneCountry) {
+  let raw = String(value || '').trim(); if (!raw) return '';
+  raw = raw.replace(/[\s().-]/g, '');
+  if (raw.startsWith('00')) raw = '+' + raw.slice(2);
+  if (!raw.startsWith('+')) { raw = raw.replace(/^0+/, ''); raw = `+${country.code}${raw}`; }
+  const digits = raw.slice(1).replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15 ? `+${digits}` : '';
+}
+function setPhoneFromValue(value) {
+  const raw = String(value || '').trim();
+  const digits = raw.replace(/\D/g, '');
+  const country = [...PHONE_COUNTRIES].sort((a,b) => b.code.length - a.code.length).find(c => digits.startsWith(c.code));
+  selectedPhoneCountry = country || PHONE_COUNTRIES[0]; updatePhoneCountryDisplay();
+  // Preserve a legacy value as entered; only strip the detected prefix for valid international numbers.
+  document.getElementById('c-phone').value = raw.startsWith('+') && country ? digits.slice(country.code.length) : raw;
 }
 
 function escapeHTML(value = '') {
@@ -3651,23 +4040,43 @@ function saveState() {
 }
 
 function applyTheme() {
-  document.body.classList.toggle('light', !state.darkMode);
+  const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const isDark = state.theme === 'system' ? systemDark : state.theme !== 'light';
+  state.darkMode = isDark;
+  document.body.classList.toggle('light', !isDark);
 }
 
 function toggleDark() {
   state.darkMode = !state.darkMode;
+  state.theme = state.darkMode ? 'dark' : 'light';
   applyTheme();
-  saveState();
+  saveState(); saveUserSettings();
 }
 
 function changeCurrency(cur) {
   state.currency = cur;
-  saveState();
+  saveState(); saveUserSettings();
   renderDashboard();
   renderSubs();
   renderAnalytics();
   renderPayments();
 }
+
+const TRANSLATIONS = {
+  fr: { 'Dashboard':'Tableau de bord', 'Customers':'Clients', 'Subscriptions':'Abonnements', 'Payments':'Paiements', 'Analytics':'Analyses', 'Invoices':'Factures', 'Settings':'Paramètres', 'Profile':'Profil', 'Logout':'Déconnexion', 'Add Customer':'Ajouter un client', 'Search customers...':'Rechercher des clients...', 'Full name *':'Nom complet *', 'Phone / WhatsApp *':'Téléphone / WhatsApp *', 'Email (optional)':'E-mail (facultatif)', 'Notes':'Notes', 'Cancel':'Annuler', 'Save Customer':'Enregistrer le client', 'New Subscription':'Nouvel abonnement', 'Save Changes':'Enregistrer les modifications', 'Full name':'Nom complet', 'Email':'E-mail', 'Save Profile':'Enregistrer le profil', 'Currency':'Devise', 'Dark theme':'Thème sombre', 'Light theme':'Thème clair', 'System preference':'Préférence système', 'Language':'Langue', 'Regional preferences':'Préférences régionales', 'Notifications':'Notifications', 'Invoice preferences':'Préférences de facture', 'Date format':'Format de date', 'Newest first':'Plus récents', 'Oldest first':'Plus anciens', 'Name A–Z':'Nom A–Z', 'Name Z–A':'Nom Z–A', 'Most subscriptions':'Le plus d’abonnements', 'Least subscriptions':'Le moins d’abonnements' },
+  ar: { 'Dashboard':'لوحة التحكم', 'Customers':'العملاء', 'Subscriptions':'الاشتراكات', 'Payments':'المدفوعات', 'Analytics':'التحليلات', 'Invoices':'الفواتير', 'Settings':'الإعدادات', 'Profile':'الملف الشخصي', 'Logout':'تسجيل الخروج', 'Add Customer':'إضافة عميل', 'Search customers...':'البحث عن العملاء...', 'Full name *':'الاسم الكامل *', 'Phone / WhatsApp *':'الهاتف / واتساب *', 'Email (optional)':'البريد الإلكتروني (اختياري)', 'Notes':'ملاحظات', 'Cancel':'إلغاء', 'Save Customer':'حفظ العميل', 'New Subscription':'اشتراك جديد', 'Save Changes':'حفظ التغييرات', 'Full name':'الاسم الكامل', 'Email':'البريد الإلكتروني', 'Save Profile':'حفظ الملف الشخصي', 'Currency':'العملة', 'Dark theme':'الوضع الداكن', 'Light theme':'الوضع الفاتح', 'System preference':'تفضيلات النظام', 'Language':'اللغة', 'Regional preferences':'التفضيلات الإقليمية', 'Notifications':'الإشعارات', 'Invoice preferences':'تفضيلات الفاتورة', 'Date format':'تنسيق التاريخ', 'Newest first':'الأحدث أولاً', 'Oldest first':'الأقدم أولاً', 'Name A–Z':'الاسم أ–ي', 'Name Z–A':'الاسم ي–أ', 'Most subscriptions':'الأكثر اشتراكات', 'Least subscriptions':'الأقل اشتراكات' }
+};
+function applyLanguage() {
+  const lang = state.language || 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  // Keep public/auth content and browser chrome LTR; RTL is intentionally
+  // scoped to the authenticated app shell and its modal overlays.
+  document.body.dir = 'ltr';
+  const translations = TRANSLATIONS[lang] || {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = translations[el.dataset.i18n] || el.dataset.i18n; });
+}
+function setCustomerSort(value) { state.customerSort = value; saveUserSettings(); renderCustomers(); }
 
 function isMobileSidebar() {
   return window.matchMedia('(max-width: 768px)').matches;
@@ -3732,6 +4141,7 @@ function toast(msg, icon='ℹ️') {
 }
 
 function showSmartAlerts() {
+  if (!state.renewalNotifications) return;
   const alerts = getNotifications();
 
   if (!alerts.length) return;
@@ -3926,18 +4336,24 @@ async function loadCustomersFromSupabase() {
   } = await supabaseClient.auth.getUser();
 
   if (userError || !user) {
-    console.log(userError);
-    return;
+    state.customers = [];
+    return reportError('Unable to load customers', userError);
   }
 
-  const { data, error } = await supabaseClient
+  let { data, error } = await supabaseClient
     .from('customers')
-    .select('id,name,phone,email,notes,user_id')
+    .select('id,name,phone,email,notes,user_id,created_at')
     .eq('user_id', user.id);
 
+  // Some older installations predate created_at. Detect that safely instead of
+  // assuming a schema column and retain a deterministic ID fallback.
+  if (error && /created_at/i.test(error.message || '')) {
+    ({ data, error } = await supabaseClient.from('customers').select('id,name,phone,email,notes,user_id').eq('user_id', user.id));
+  }
+
   if (error) {
-    console.log(error);
-    return;
+    state.customers = [];
+    return reportError('Unable to load customers', error);
   }
 
   state.customers = data.map(c => ({
@@ -3945,7 +4361,8 @@ async function loadCustomersFromSupabase() {
     name: c.name || '',
     phone: c.phone || '',
     email: c.email || '',
-    notes: c.notes || ''
+    notes: c.notes || '',
+    createdAt: c.created_at || ''
   }));
 }
 
@@ -3956,8 +4373,8 @@ async function loadSubscriptionsFromSupabase() {
   } = await supabaseClient.auth.getUser();
 
   if (userError || !user) {
-    console.log(userError);
-    return;
+    state.subscriptions = [];
+    return reportError('Unable to load subscriptions', userError);
   }
 
   const { data, error } = await supabaseClient
@@ -3966,8 +4383,8 @@ async function loadSubscriptionsFromSupabase() {
     .eq('user_id', user.id);
 
   if (error) {
-    console.log(error);
-    return;
+    state.subscriptions = [];
+    return reportError('Unable to load subscriptions', error);
   }
 
   state.subscriptions = data.map(s => ({
@@ -3992,8 +4409,8 @@ async function loadPaymentsFromSupabase() {
   } = await supabaseClient.auth.getUser();
 
   if (userError || !user) {
-    console.log(userError);
-    return;
+    state.payments = [];
+    return reportError('Unable to load payments', userError);
   }
 
   const { data, error } = await supabaseClient
@@ -4003,8 +4420,8 @@ async function loadPaymentsFromSupabase() {
     .order('paid_at', { ascending: false });
 
   if (error) {
-    console.log(error);
-    return;
+    state.payments = [];
+    return reportError('Unable to load payments', error);
   }
 
   state.payments = data.map(p => ({
@@ -4020,7 +4437,10 @@ async function loadPaymentsFromSupabase() {
 
 async function loadInvoicesFromSupabase() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !user) return reportError('Unable to load invoices', userError);
+  if (userError || !user) {
+    state.invoices = [];
+    return reportError('Unable to load invoices', userError);
+  }
 
   const { data, error } = await supabaseClient
     .from('invoices')
@@ -4029,7 +4449,7 @@ async function loadInvoicesFromSupabase() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    // The preview remains usable during a staged rollout before the migration is applied.
+    state.invoices = [];
     reportError('Unable to load invoices', error);
     return;
   }
@@ -4055,8 +4475,7 @@ async function loadProfileFromSupabase() {
 async function saveProfileToSupabase(profile) {
   const metadata = {
     full_name: profile.name,
-    profile_name: profile.name,
-    profile_email: profile.email
+    profile_name: profile.name
   };
 
   const updates = { data: metadata };
@@ -4080,7 +4499,12 @@ async function saveProfileToSupabase(profile) {
     applyUserProfile(profile);
   }
 
-  return { data };
+  return {
+    data,
+    emailConfirmationPending: Boolean(
+      updates.email && data?.user?.email !== updates.email
+    )
+  };
 }
 
 async function showApp() {
@@ -4088,6 +4512,9 @@ async function showApp() {
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
 
+  loadUserSettings();
+  const customerSort = document.getElementById('customer-sort');
+  if (customerSort) customerSort.value = state.customerSort || 'newest';
   applyUserProfile();
 
   await loadRates();
@@ -4271,7 +4698,7 @@ function renderRecentPayments() {
     const sub = state.subscriptions.find(s => s.id === p.subscriptionId);
     const customer = state.customers.find(c => c.id === sub?.customerId);
 
-    return `<div class="notif-item"><div><div class="notif-title">${customer?.name || 'Unknown'} — ${sub?.type || 'Service'}</div><div class="notif-sub">${formatMoney(p.amount)} • ${new Date(p.paidAt).toLocaleDateString()}</div></div></div>`;
+    return `<div class="notif-item"><div><div class="notif-title">${customer?.name || 'Unknown'} — ${sub?.type || 'Service'}</div><div class="notif-sub">${formatMoney(p.amount)} • ${formatDate(p.paidAt)}</div></div></div>`;
   }).join('');
 }
 
@@ -4290,6 +4717,18 @@ function renderCustomers() {
     c.phone.includes(q) ||
     (c.email || '').toLowerCase().includes(q)
   );
+  const order = state.customerSort || 'newest';
+  const count = c => state.subscriptions.filter(s => String(s.customerId) === String(c.id)).length;
+  list.sort((a, b) => {
+    if (order === 'name-asc') return a.name.localeCompare(b.name);
+    if (order === 'name-desc') return b.name.localeCompare(a.name);
+    if (order === 'subs-desc') return count(b) - count(a) || a.name.localeCompare(b.name);
+    if (order === 'subs-asc') return count(a) - count(b) || a.name.localeCompare(b.name);
+    // IDs are monotonically created in the existing schema; safely fall back when timestamps are unavailable.
+    const aTime = Date.parse(a.createdAt || '') || Number(a.id) || 0;
+    const bTime = Date.parse(b.createdAt || '') || Number(b.id) || 0;
+    return order === 'oldest' ? aTime - bTime : bTime - aTime;
+  });
 
   const tbody = document.getElementById('customers-table');
 
@@ -4346,11 +4785,11 @@ function renderCustomers() {
 async function saveCustomer() {
   const id = document.getElementById('edit-customer-id').value;
   const name = document.getElementById('c-name').value.trim();
-  const phone = document.getElementById('c-phone').value.trim();
+  const phone = normalizePhone(document.getElementById('c-phone').value, selectedPhoneCountry);
   const email = document.getElementById('c-email').value.trim();
   const notes = document.getElementById('c-notes').value.trim();
 
-  if (!name || !phone) return toast('Name and phone are required', '⚠️');
+  if (!name || !phone) return toast('Enter a valid international phone number', '⚠️');
   if (email && !isValidEmail(email)) return toast('Customer email is not valid', '⚠️');
 
   if (!id && state.currentPlan === 'free' && state.customers.length >= 10) {
@@ -4412,7 +4851,7 @@ function editCustomer(id) {
 
   document.getElementById('edit-customer-id').value = id;
   document.getElementById('c-name').value = c.name;
-  document.getElementById('c-phone').value = c.phone;
+  setPhoneFromValue(c.phone);
   document.getElementById('c-email').value = c.email || '';
   document.getElementById('c-notes').value = c.notes || '';
   document.getElementById('customer-modal-title').textContent = 'Edit Customer';
@@ -4739,7 +5178,7 @@ function renderPayments() {
         <td><strong>${customer?.name || 'Unknown'}</strong></td>
         <td>${sub?.type || 'Service'}</td>
         <td class="payment-amount">${formatMoney(p.amount)}</td>
-        <td>${new Date(p.paidAt).toLocaleDateString()}</td>
+        <td>${formatDate(p.paidAt)}</td>
         <td>
   <button class="customer-action-btn delete-btn" onclick="deletePayment('${p.id}')" title="Delete payment">🗑</button>
 </td>
@@ -5106,14 +5545,22 @@ async function autoRenewExpiredSubscriptions() {
       endDate.setDate(endDate.getDate() + durationDays);
     }
 
-    await supabaseClient
+    // Match the previously loaded end date as well as the owner. This turns a
+    // second tab or a stale dashboard load into a no-op instead of renewing the
+    // same record again from stale data.
+    const { error } = await supabaseClient
       .from('subscriptions')
       .update({
         start_date: startDate.toISOString().split('T')[0],
         end_date: endDate.toISOString().split('T')[0]
       })
       .eq('id', sub.id)
-      .eq('user_id', user.id);
+      .eq('user_id', user.id)
+      .eq('end_date', sub.end);
+
+    if (error) {
+      reportError('Unable to auto-renew subscription', error);
+    }
   }
 
   await loadSubscriptionsFromSupabase();
@@ -5705,10 +6152,10 @@ function populateInvoiceSelects() {
 function buildInvoiceMarkup(invoice) {
   const customer = invoice.customer;
   const subscription = invoice.subscription;
-  const amount = formatMoney(invoice.amount);
+  const amount = Number(invoice.amount || 0).toLocaleString('en-US', { style:'currency', currency: invoice.currency || state.currency || 'USD' });
 
   return `
-    <div class="invoice-preview">
+    <div class="invoice-preview" dir="${state.language === 'ar' ? 'rtl' : 'ltr'}">
       <div class="invoice-top">
         <div>
           <div class="invoice-brand">SubSync</div>
@@ -5716,28 +6163,28 @@ function buildInvoiceMarkup(invoice) {
         </div>
         <div class="invoice-right">
           <div class="invoice-label">Invoice</div>
-          <div class="invoice-number">${escapeHTML(invoice.number)}</div>
-          <div class="invoice-muted">${escapeHTML(invoice.issuedAt)}</div>
+          <div class="invoice-number"><bdi dir="ltr">${escapeHTML(invoice.number)}</bdi></div>
+          <div class="invoice-muted"><bdi dir="ltr">${escapeHTML(invoice.issuedAt)}</bdi></div>
         </div>
       </div>
       <div class="invoice-divider"></div>
       <div class="invoice-meta-grid">
         <div>
           <div class="invoice-section-label">Bill To</div>
-          <div class="invoice-section-value"><strong>${escapeHTML(customer.name)}</strong><br>${escapeHTML(customer.phone || '')}${customer.email ? '<br>' + escapeHTML(customer.email) : ''}</div>
+          <div class="invoice-section-value"><strong>${escapeHTML(customer.name)}</strong><br><bdi dir="ltr">${escapeHTML(customer.phone || '')}</bdi>${customer.email ? '<br><bdi dir="ltr">' + escapeHTML(customer.email) + '</bdi>' : ''}</div>
         </div>
         <div>
           <div class="invoice-section-label">Service Period</div>
-          <div class="invoice-section-value">${escapeHTML(subscription.start)} → ${escapeHTML(subscription.end)}</div>
+          <div class="invoice-section-value"><bdi dir="ltr">${escapeHTML(subscription.start)} → ${escapeHTML(subscription.end)}</bdi></div>
         </div>
       </div>
       <table class="invoice-table-clean">
         <thead><tr><th>Description</th><th>Service</th><th>Amount</th></tr></thead>
-        <tbody><tr><td>${escapeHTML(invoice.note)}</td><td>${escapeHTML(subscription.type)}</td><td>${amount}</td></tr></tbody>
+        <tbody><tr><td>${escapeHTML(invoice.note)}</td><td>${escapeHTML(subscription.type)}</td><td><bdi dir="ltr">${amount}</bdi></td></tr></tbody>
       </table>
       <div class="invoice-total-box">
-        <div class="invoice-total-row"><span>Subtotal</span><span>${amount}</span></div>
-        <div class="invoice-total-row invoice-total-final"><span>Total Due</span><span>${amount}</span></div>
+        <div class="invoice-total-row"><span>Subtotal</span><span><bdi dir="ltr">${amount}</bdi></span></div>
+        <div class="invoice-total-row invoice-total-final"><span>Total Due</span><span><bdi dir="ltr">${amount}</bdi></span></div>
       </div>
       <div class="invoice-footer-note">Thank you for your business.</div>
     </div>`;
@@ -5745,13 +6192,26 @@ function buildInvoiceMarkup(invoice) {
 
 async function persistInvoice(invoice) {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !user) return reportError('Unable to save invoice', userError);
+  if (userError || !user) {
+    reportError('Unable to save invoice', userError);
+    return { error: userError || new Error('No authenticated user') };
+  }
+
+  const customerId = Number(invoice.customer.id);
+  const subscriptionId = String(invoice.subscription.id || '');
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (!Number.isSafeInteger(customerId) || customerId < 1 || !uuidPattern.test(subscriptionId)) {
+    const error = new Error('Invoice references contain invalid customer or subscription IDs');
+    reportError('Unable to save invoice', error);
+    return { error };
+  }
 
   const { data, error } = await supabaseClient.from('invoices').insert([{
     user_id: user.id,
     invoice_number: invoice.number,
-    customer_id: invoice.customer.id,
-    subscription_id: invoice.subscription.id,
+    customer_id: customerId,
+    subscription_id: subscriptionId,
     customer_name: invoice.customer.name,
     customer_email: invoice.customer.email || null,
     customer_phone: invoice.customer.phone || null,
@@ -5759,24 +6219,25 @@ async function persistInvoice(invoice) {
     start_date: invoice.subscription.start,
     end_date: invoice.subscription.end,
     amount: invoice.amount,
-    currency: state.currency || 'USD',
+    currency: invoice.currency || state.defaultInvoiceCurrency || state.currency || 'USD',
     note: invoice.note,
     issued_at: invoice.issuedAt
   }]).select().single();
 
   if (error) {
     reportError('Unable to save invoice', error);
-    toast('Invoice preview is ready, but it was not saved. Apply the invoices migration.', '⚠️');
-    return;
+    toast('Invoice preview is ready, but it was not saved.', '⚠️');
+    return { error };
   }
 
   state.invoices.unshift(data);
+  return { data };
 }
 
 async function generateInvoice() {
   const cid = document.getElementById('inv-customer').value;
   const sid = document.getElementById('inv-sub').value;
-  const note = document.getElementById('inv-note').value || 'Subscription Service';
+  const note = document.getElementById('inv-note').value || state.defaultInvoiceNote || 'Subscription Service';
 
   if (!cid || !sid) return toast('Select customer and subscription', '⚠️');
 
@@ -5790,6 +6251,7 @@ async function generateInvoice() {
     number: invNum,
     issuedAt: today,
     note,
+    currency: state.defaultInvoiceCurrency || state.currency,
     amount: Number(s.price || 0),
     customer: c,
     subscription: s
@@ -5807,7 +6269,8 @@ async function generateInvoice() {
   }
 
   window.currentInvoice = invoice;
-  await persistInvoice(invoice);
+  const { error } = await persistInvoice(invoice);
+  if (error) return;
   toast('Invoice generated!', '🧾');
 }
 
@@ -5873,6 +6336,8 @@ function exportCSV() {
 function openCustomerModal() {
   document.getElementById('edit-customer-id').value = '';
   document.getElementById('c-name').value = '';
+  selectedPhoneCountry = PHONE_COUNTRIES[0];
+  updatePhoneCountryDisplay();
   document.getElementById('c-phone').value = '';
   document.getElementById('c-email').value = '';
   document.getElementById('c-notes').value = '';
@@ -5957,6 +6422,10 @@ supabaseClient.auth.onAuthStateChange(async (event, session) => {
     applyUserProfile(profileFromAuthUser(session.user));
   } else {
     state.user = null;
+    state.customers = [];
+    state.subscriptions = [];
+    state.payments = [];
+    state.invoices = [];
   }
 });
 
@@ -6010,10 +6479,12 @@ document.addEventListener("click", function (e) {
 
 function openSettingsModal() {
   const modal = document.getElementById("settings-modal");
-  const currencyInput = document.getElementById("settings-currency");
-  const themeInput = document.getElementById("settings-dark-mode");
-  if (currencyInput) currencyInput.value = state.currency || 'USD';
-  if (themeInput) themeInput.checked = state.darkMode;
+  ['settings-currency','settings-invoice-currency'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id.includes('invoice') ? state.defaultInvoiceCurrency : state.currency; });
+  document.getElementById('settings-theme').value = state.theme || 'dark';
+  document.getElementById('settings-language').value = state.language || 'en';
+  document.getElementById('settings-date-format').value = state.dateFormat || 'DD/MM/YYYY';
+  document.getElementById('settings-renewal-notifications').checked = state.renewalNotifications !== false;
+  document.getElementById('settings-invoice-note').value = state.defaultInvoiceNote || '';
 
   if (modal) {
     modal.classList.add("open");
@@ -6031,6 +6502,10 @@ function openProfileModal() {
   const emailInput = document.getElementById("profile-email");
   if (nameInput) nameInput.value = state.user?.name || '';
   if (emailInput) emailInput.value = state.user?.email || state.user?.authEmail || '';
+  const avatar = document.getElementById('profile-avatar-large');
+  const created = document.getElementById('profile-created-at');
+  if (avatar) avatar.textContent = (state.user?.name || 'U').charAt(0).toUpperCase();
+  if (created) created.textContent = state.user?.createdAt ? formatDate(state.user.createdAt) : 'Account date unavailable';
   if (modal) modal.classList.add("open");
   document.getElementById("profile-menu")?.classList.remove("show");
 }
@@ -6052,27 +6527,43 @@ async function saveProfile() {
   if (!name) return toast('Please enter your name.', '⚠️');
   if (email && !isValidEmail(email)) return toast('Enter a valid email address.', '⚠️');
 
-  const { error } = await saveProfileToSupabase({ name, email, authEmail: state.user?.authEmail || '' });
+  const { error, emailConfirmationPending } = await saveProfileToSupabase({ name, email, authEmail: state.user?.authEmail || '' });
   if (error) return toast('Profile could not be saved', '❌');
   closeProfileModal();
-  toast('Profile saved and synced.', '✅');
+  toast(
+    emailConfirmationPending
+      ? 'Profile saved. Confirm the email change from your inbox.'
+      : 'Profile saved and synced.',
+    '✅'
+  );
 }
 
 function saveSettings() {
-  const currency = document.getElementById("settings-currency")?.value || 'USD';
-  const darkMode = Boolean(document.getElementById("settings-dark-mode")?.checked);
-  state.currency = currency;
-  state.darkMode = darkMode;
+  state.currency = document.getElementById("settings-currency")?.value || 'USD';
+  state.theme = document.getElementById('settings-theme')?.value || 'dark';
+  state.language = document.getElementById('settings-language')?.value || 'en';
+  state.dateFormat = document.getElementById('settings-date-format')?.value || 'DD/MM/YYYY';
+  state.renewalNotifications = Boolean(document.getElementById('settings-renewal-notifications')?.checked);
+  state.defaultInvoiceCurrency = document.getElementById('settings-invoice-currency')?.value || state.currency;
+  state.defaultInvoiceNote = document.getElementById('settings-invoice-note')?.value.trim() || '';
   applyTheme();
-  saveState();
+  applyLanguage(); saveUserSettings();
   const currencySelect = document.querySelector('.currency-select');
-  if (currencySelect) currencySelect.value = currency;
+  if (currencySelect) currencySelect.value = state.currency;
   renderDashboard();
   renderSubs();
   renderAnalytics();
   renderPayments();
   closeSettingsModal();
   toast('Settings saved.', '✅');
+}
+
+async function sendPasswordReset() {
+  const email = state.user?.authEmail;
+  if (!email) return toast('No account email is available.', '⚠️');
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if (error) { reportError('Password reset failed', error); return toast('Could not send password reset email.', '❌'); }
+  toast('Password reset link sent to your email.', '✅');
 }
 
 document.addEventListener('click', e => {
@@ -6105,20 +6596,11 @@ window.addEventListener('resize', () => {
     </div>
 
     <div class="modal-body">
-      <div class="form-group">
-        <label>Currency</label>
-        <select class="form-control" id="settings-currency">
-          <option value="USD">USD</option>
-          <option value="EUR">EUR</option>
-          <option value="MAD">MAD</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label style="display:flex;align-items:center;gap:10px;color:var(--text)">
-          <input type="checkbox" id="settings-dark-mode"> Use dark theme
-        </label>
-      </div>
+      <div class="settings-section"><div class="settings-section-title" data-i18n="Appearance">Appearance</div><div class="form-group"><label data-i18n="Theme">Theme</label><select class="form-control" id="settings-theme"><option value="dark" data-i18n="Dark theme">Dark theme</option><option value="light" data-i18n="Light theme">Light theme</option><option value="system" data-i18n="System preference">System preference</option></select></div></div>
+      <div class="settings-section"><div class="settings-section-title" data-i18n="Language">Language</div><select class="form-control" id="settings-language"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select></div>
+      <div class="settings-section"><div class="settings-section-title" data-i18n="Regional preferences">Regional preferences</div><div class="settings-inline"><div class="form-group"><label data-i18n="Currency">Currency</label><select class="form-control" id="settings-currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="MAD">MAD</option><option value="GBP">GBP</option></select></div><div class="form-group"><label data-i18n="Date format">Date format</label><select class="form-control" id="settings-date-format"><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></div></div></div>
+      <div class="settings-section"><div class="settings-section-title" data-i18n="Notifications">Notifications</div><label style="display:flex;align-items:center;gap:10px;color:var(--text)"><input type="checkbox" id="settings-renewal-notifications"> Renewal notifications</label><div style="margin-top:8px;color:var(--text3);font-size:12px">Email notifications are unavailable because this app has no email notification service configured.</div></div>
+      <div class="settings-section"><div class="settings-section-title" data-i18n="Invoice preferences">Invoice preferences</div><div class="form-group"><label>Default invoice currency</label><select class="form-control" id="settings-invoice-currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="MAD">MAD</option><option value="GBP">GBP</option></select></div><div class="form-group"><label>Default invoice note</label><textarea class="form-control" id="settings-invoice-note" rows="2" placeholder="Thank you for your business."></textarea></div></div>
     </div>
 
     <div class="modal-footer">
@@ -6135,10 +6617,12 @@ window.addEventListener('resize', () => {
       <button class="modal-close" type="button" onclick="closeProfileModal()">×</button>
     </div>
     <div class="modal-body">
+      <div class="profile-summary"><div class="profile-avatar-large" id="profile-avatar-large">U</div><div><strong id="profile-name-disp">User</strong><div class="profile-meta" id="profile-created-at">Account date unavailable</div></div></div>
       <div class="form-group">
         <label>Full name</label>
         <input class="form-control" type="text" id="profile-name" placeholder="Your full name" autocomplete="name">
       </div>
+      <div class="form-group"><button type="button" class="btn btn-ghost" onclick="sendPasswordReset()">Send password reset email</button></div>
       <div class="form-group">
         <label>Email</label>
         <input class="form-control" type="email" id="profile-email" placeholder="you@email.com" autocomplete="email">
