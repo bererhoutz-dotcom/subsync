@@ -2,7 +2,7 @@ create table if not exists public.invoices (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   invoice_number text not null,
-  customer_id uuid references public.customers(id) on delete set null,
+  customer_id bigint references public.customers(id) on delete set null,
   subscription_id uuid references public.subscriptions(id) on delete set null,
   customer_name text not null,
   customer_email text,
